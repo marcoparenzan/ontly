@@ -1,0 +1,22 @@
+ontly:
+  output: generated
+  target: csharp
+
+includes:
+  - ontly.si.yaml
+  - ontly.imperial.yaml
+
+context: Physics
+namespace: Acme.Physics.Contracts
+
+types:
+  Journey:
+    kind: model
+    attributes:
+      distance: LengthMeasure
+      duration: DurationMeasure
+      averageSpeed: SpeedMeasure
+  WeatherReading:
+    kind: dto
+    attributes:
+      temperature: TemperatureMeasure

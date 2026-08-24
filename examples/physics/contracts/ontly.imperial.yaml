@@ -1,0 +1,8 @@
+units:
+  Inch: { symbol: in, dimension: Length, scale: 0.0254, system: Imperial }
+  Foot: { symbol: ft, dimension: Length, scale: 0.3048, system: Imperial }
+  Yard: { symbol: yd, dimension: Length, scale: 0.9144, system: Imperial }
+  Mile: { symbol: mi, dimension: Length, scale: 1609.344, system: Imperial }
+  Pound: { symbol: lb, dimension: Mass, scale: 0.45359237, system: Imperial }
+  Fahrenheit: { symbol: °F, dimension: Temperature, scale: 0.5555555555555556, offset: 255.3722222222222, system: Imperial }
+  MilePerHour: { symbol: mph, dimension: Speed, scale: 0.44704, system: Imperial }

@@ -1,0 +1,4 @@
+﻿version: 1
+source: contracts/route.yaml
+output: generated
+target: python

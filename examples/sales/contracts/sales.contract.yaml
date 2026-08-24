@@ -1,0 +1,23 @@
+includes:
+  - common.yaml
+
+context: Sales
+namespace: Acme.Sales.Contracts
+
+types:
+  Customer:
+    kind: model
+    attributes:
+      id: CustomerId
+      name: CustomerName
+  CreateCustomer:
+    kind: dto
+    attributes:
+      name: CustomerName
+
+interfaces:
+  CustomerService:
+    operations:
+      Create:
+        input: CreateCustomer
+        output: Customer

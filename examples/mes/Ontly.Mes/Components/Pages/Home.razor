@@ -1,0 +1,64 @@
+﻿@page "/"
+@using Ontly.Mes.Realtime
+@inject IMesApplication Mes
+@inject TelemetryLastValueStore TelemetryStore
+
+<PageTitle>MES Control Room</PageTitle>
+
+<div class="page-heading">
+    <div><span class="eyebrow">Manufacturing execution system</span><h1>Control room</h1><p>Live production state expressed through Ontly-generated domain contracts.</p></div>
+    <a class="primary-action" href="work-orders">+ New work order</a>
+</div>
+
+<div class="metric-grid">
+    <section class="metric"><span>Planned units</span><strong>@Dashboard.Planned.Value</strong><small>Across @Dashboard.WorkOrders.Count work orders</small></section>
+    <section class="metric accent"><span>Completed units</span><strong>@Dashboard.Completed.Value</strong><small>@CompletionPercent% of plan</small></section>
+    <section class="metric warning"><span>Scrap units</span><strong>@Dashboard.Scrap.Value</strong><small>@ScrapRate% of reported output</small></section>
+    <section class="metric danger"><span>Downtime</span><strong>@(Dashboard.Downtime?.Value ?? 0)<em> min</em></strong><small>@Dashboard.DowntimeEvents.Count recorded events</small></section>
+</div>
+
+<div class="metric-grid">
+    <section class="metric accent"><span>OEE</span><strong>@(Telemetry.Oee is null ? "—" : $"{Telemetry.Oee.Value:P0}")</strong><small>Availability × Performance × Quality — via MQTT</small></section>
+    <section class="metric"><span>Avg. temperature</span><strong>@(Telemetry.AverageTemperatureCelsius is null ? "—" : $"{Telemetry.AverageTemperatureCelsius.Value:0.0}")<em> °C</em></strong><small>MQTT last value, not an API call</small></section>
+    <section class="metric"><span>Avg. line speed</span><strong>@(Telemetry.AverageLineSpeed is null ? "—" : $"{Telemetry.AverageLineSpeed.Value:0.0}")<em> m/min</em></strong><small>MQTT last value, not an API call</small></section>
+    <section class="metric @(Telemetry.ActiveAlarmCount > 0 ? "danger" : "")"><span>Active alarms</span><strong>@Telemetry.ActiveAlarmCount</strong><small><a href="telemetry">View telemetry →</a></small></section>
+</div>
+
+<div class="panel-grid">
+    <section class="panel wide">
+        <div class="panel-title"><div><span class="eyebrow">Production</span><h2>Active work orders</h2></div><a href="production">Report output →</a></div>
+        <div class="order-list">
+            @foreach (var order in Dashboard.WorkOrders)
+            {
+                var percent = order.PlannedQuantity.Value == 0 ? 0 : Math.Min(100, order.CompletedQuantity.Value * 100 / order.PlannedQuantity.Value);
+                <article class="order-row">
+                    <div class="order-code"><strong>@order.Number.Value</strong><span>@order.ProductCode.Value · @order.ProductName.Value</span></div>
+                    <div><span class="cell-tag">@order.WorkCenter.Value</span></div>
+                    <div class="progress-wrap"><div><span>@order.CompletedQuantity.Value / @order.PlannedQuantity.Value</span><b>@percent%</b></div><div class="progress-track"><i style="width:@percent%"></i></div></div>
+                    <span class="status @order.Status.Value.ToLowerInvariant()">@order.Status.Value</span>
+                </article>
+            }
+        </div>
+    </section>
+    <section class="panel">
+        <div class="panel-title"><div><span class="eyebrow">Quality</span><h2>Inspections</h2></div><a href="quality">Record →</a></div>
+        @if (Dashboard.Inspections.Count == 0)
+        {
+            <div class="empty-state"><span>◇</span><strong>No inspections yet</strong><p>Record the first quality result for an active work order.</p></div>
+        }
+        else
+        {
+            @foreach (var inspection in Dashboard.Inspections.TakeLast(4).Reverse())
+            {
+                <div class="event-row"><span class="result-dot @inspection.Result.Value.ToLowerInvariant()"></span><div><strong>@inspection.Result.Value</strong><small>@inspection.Inspector.Value</small></div></div>
+            }
+        }
+    </section>
+</div>
+
+@code {
+    private MesDashboard Dashboard => Mes.GetDashboard();
+    private TelemetrySnapshot Telemetry => TelemetryStore.Snapshot();
+    private int CompletionPercent => Dashboard.Planned.Value == 0 ? 0 : Dashboard.Completed.Value * 100 / Dashboard.Planned.Value;
+    private string ScrapRate => Dashboard.Completed.Value + Dashboard.Scrap.Value == 0 ? "0.0" : (Dashboard.Scrap.Value * 100d / (Dashboard.Completed.Value + Dashboard.Scrap.Value)).ToString("0.0");
+}

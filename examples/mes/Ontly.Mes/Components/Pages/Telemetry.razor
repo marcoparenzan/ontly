@@ -1,0 +1,125 @@
+@page "/telemetry"
+@using Ontly.Mes.Realtime
+@inject IMesApplication Mes
+@inject TelemetryLastValueStore TelemetryStore
+
+<PageTitle>Telemetry</PageTitle>
+<div class="page-heading"><div><span class="eyebrow">Equipment telemetry</span><h1>Sensor &amp; performance feed</h1><p>Every reading below is published onto an embedded MQTT broker and read back as a last-value cache — no API call is on the read path. Each payload crosses the boundary as an Ontly quantity, a value paired with its physical dimension, not a bare number.</p></div></div>
+
+<div class="metric-grid">
+    <section class="metric accent"><span>OEE</span><strong>@(Snapshot.Oee is null ? "—" : $"{Snapshot.Oee.Value:P0}")</strong><small>Availability × Performance × Quality</small></section>
+    <section class="metric"><span>Avg. temperature</span><strong>@(Snapshot.AverageTemperatureCelsius is null ? "—" : $"{Snapshot.AverageTemperatureCelsius.Value:0.0}")<em> °C</em></strong><small>@Snapshot.Statuses.Count status readings</small></section>
+    <section class="metric"><span>Avg. line speed</span><strong>@(Snapshot.AverageLineSpeed is null ? "—" : $"{Snapshot.AverageLineSpeed.Value:0.0}")<em> m/min</em></strong><small>Across reporting work centers</small></section>
+    <section class="metric @(Snapshot.ActiveAlarmCount > 0 ? "danger" : "")"><span>Active alarms</span><strong>@Snapshot.ActiveAlarmCount</strong><small>@Snapshot.Alarms.Count(a => a.Severity.Value == "Critical") critical</small></section>
+</div>
+
+<div class="panel-grid">
+    <section class="panel wide">
+        <div class="panel-title"><div><span class="eyebrow">Report telemetry</span><h2>Five payload kinds, five physical quantities</h2></div></div>
+        <div class="telemetry-form-grid">
+            <div class="telemetry-form-card">
+                <h3>Status</h3>
+                <EditForm Model="StatusForm" OnValidSubmit="SubmitStatus" FormName="telemetry-status"><DataAnnotationsValidator /><ValidationSummary />
+                    <div class="field-grid">
+                        <label><span>Work center</span><InputText @bind-Value="StatusForm.WorkCenter" /></label>
+                        <label><span>State</span><InputSelect @bind-Value="StatusForm.State"><option>Running</option><option>Idle</option><option>Stopped</option><option>Fault</option></InputSelect></label>
+                        <label><span>Temperature (°C)</span><InputNumber @bind-Value="StatusForm.TemperatureCelsius" /></label>
+                        <label><span>Line speed (m/min)</span><InputNumber @bind-Value="StatusForm.LineSpeedMetresPerMinute" /></label>
+                    </div>
+                    <button class="primary-action" type="submit">Report status</button>
+                    @if (StatusMessage is not null) { <span class="success-message">@StatusMessage</span> }
+                </EditForm>
+            </div>
+            <div class="telemetry-form-card">
+                <h3>Alarms</h3>
+                <EditForm Model="AlarmForm" OnValidSubmit="SubmitAlarm" FormName="telemetry-alarm"><DataAnnotationsValidator /><ValidationSummary />
+                    <div class="field-grid">
+                        <label><span>Work center</span><InputText @bind-Value="AlarmForm.WorkCenter" /></label>
+                        <label><span>Code</span><InputText @bind-Value="AlarmForm.Code" placeholder="VIB-201" /></label>
+                        <label><span>Severity</span><InputSelect @bind-Value="AlarmForm.Severity"><option>Info</option><option>Warning</option><option>Critical</option></InputSelect></label>
+                        <label><span>Vibration (m/s²)</span><InputNumber @bind-Value="AlarmForm.VibrationMetresPerSecondSquared" /></label>
+                        <label class="full"><span>Message</span><InputTextArea @bind-Value="AlarmForm.Message" placeholder="Describe the alarm condition" /></label>
+                    </div>
+                    <button class="primary-action danger-button" type="submit">Raise alarm</button>
+                    @if (AlarmMessage is not null) { <span class="success-message">@AlarmMessage</span> }
+                </EditForm>
+            </div>
+            <div class="telemetry-form-card">
+                <h3>Settings</h3>
+                <EditForm Model="SettingsForm" OnValidSubmit="SubmitSettings" FormName="telemetry-settings"><DataAnnotationsValidator /><ValidationSummary />
+                    <div class="field-grid">
+                        <label><span>Work center</span><InputText @bind-Value="SettingsForm.WorkCenter" /></label>
+                        <label><span>Target temperature (°C)</span><InputNumber @bind-Value="SettingsForm.TargetTemperatureCelsius" /></label>
+                        <label><span>Target line speed (m/min)</span><InputNumber @bind-Value="SettingsForm.TargetLineSpeedMetresPerMinute" /></label>
+                        <label><span>Target cycle time (s)</span><InputNumber @bind-Value="SettingsForm.TargetCycleTimeSeconds" /></label>
+                    </div>
+                    <button class="primary-action" type="submit">Update setpoints</button>
+                    @if (SettingsMessage is not null) { <span class="success-message">@SettingsMessage</span> }
+                </EditForm>
+            </div>
+            <div class="telemetry-form-card">
+                <h3>Production</h3>
+                <EditForm Model="ProductionForm" OnValidSubmit="SubmitProduction" FormName="telemetry-production"><DataAnnotationsValidator /><ValidationSummary />
+                    <div class="field-grid">
+                        <label><span>Work center</span><InputText @bind-Value="ProductionForm.WorkCenter" /></label>
+                        <label><span>Cycle time (s)</span><InputNumber @bind-Value="ProductionForm.CycleTimeSeconds" /></label>
+                        <label><span>Line speed (m/min)</span><InputNumber @bind-Value="ProductionForm.LineSpeedMetresPerMinute" /></label>
+                        <label><span>Good count</span><InputNumber @bind-Value="ProductionForm.GoodCount" /></label>
+                    </div>
+                    <button class="primary-action" type="submit">Report production telemetry</button>
+                    @if (ProductionMessage is not null) { <span class="success-message">@ProductionMessage</span> }
+                </EditForm>
+            </div>
+            <div class="telemetry-form-card">
+                <h3>Performance</h3>
+                <EditForm Model="PerformanceForm" OnValidSubmit="SubmitPerformance" FormName="telemetry-performance"><DataAnnotationsValidator /><ValidationSummary />
+                    <div class="field-grid">
+                        <label><span>Work center</span><InputText @bind-Value="PerformanceForm.WorkCenter" /></label>
+                        <label><span>Availability (0–1)</span><InputNumber @bind-Value="PerformanceForm.Availability" step="0.01" /></label>
+                        <label><span>Performance (0–1)</span><InputNumber @bind-Value="PerformanceForm.Performance" step="0.01" /></label>
+                        <label><span>Quality (0–1)</span><InputNumber @bind-Value="PerformanceForm.Quality" step="0.01" /></label>
+                    </div>
+                    <button class="primary-action" type="submit">Report performance telemetry</button>
+                    @if (PerformanceMessage is not null) { <span class="success-message">@PerformanceMessage</span> }
+                </EditForm>
+            </div>
+        </div>
+    </section>
+    <section class="panel">
+        <div class="panel-title"><div><span class="eyebrow">Live feed</span><h2>Recent readings</h2></div></div>
+        @if (Snapshot.Alarms.Count == 0 && Snapshot.Statuses.Count == 0)
+        {
+            <div class="empty-state"><span>◇</span><strong>No telemetry yet</strong><p>Report a status or alarm reading to see it here.</p></div>
+        }
+        @foreach (var alarm in Snapshot.Alarms.Take(4))
+        {
+            <div class="event-row"><span class="result-dot @(alarm.Severity.Value == "Critical" ? "failed" : "conditional")"></span><div><strong>@alarm.Code.Value · @alarm.WorkCenter.Value</strong><small>@alarm.Message.Value — @alarm.Vibration.Value.ToString("0.0") m/s²</small></div></div>
+        }
+        @foreach (var status in Snapshot.Statuses.Take(4))
+        {
+            <div class="event-row"><span class="result-dot passed"></span><div><strong>@status.WorkCenter.Value · @status.State.Value</strong><small>@status.Temperature.In(TemperatureMeasureUnits.Celsius<double>()).ToString("0.0") °C · @status.LineSpeed.Value.ToString("0.0") m/min</small></div></div>
+        }
+    </section>
+</div>
+
+@code {
+    private TelemetrySnapshot Snapshot => TelemetryStore.Snapshot();
+
+    private EquipmentStatusForm StatusForm { get; set; } = new();
+    private EquipmentAlarmForm AlarmForm { get; set; } = new();
+    private EquipmentSettingsForm SettingsForm { get; set; } = new();
+    private ProductionTelemetryForm ProductionForm { get; set; } = new();
+    private PerformanceTelemetryForm PerformanceForm { get; set; } = new();
+
+    private string? StatusMessage { get; set; }
+    private string? AlarmMessage { get; set; }
+    private string? SettingsMessage { get; set; }
+    private string? ProductionMessage { get; set; }
+    private string? PerformanceMessage { get; set; }
+
+    private async Task SubmitStatus() { var result = await Mes.ReportEquipmentStatusAsync(StatusForm.ToContract()); StatusMessage = $"{result.WorkCenter.Value}: {result.Temperature.In(TemperatureMeasureUnits.Celsius<double>()):0.0} °C, {result.LineSpeed.Value:0.0} m/min."; StatusForm = new(); }
+    private async Task SubmitAlarm() { var result = await Mes.RaiseEquipmentAlarmAsync(AlarmForm.ToContract()); AlarmMessage = $"Alarm {result.Code.Value} raised on {result.WorkCenter.Value}."; AlarmForm = new(); }
+    private async Task SubmitSettings() { var result = await Mes.UpdateEquipmentSettingsAsync(SettingsForm.ToContract()); SettingsMessage = $"Setpoints updated for {result.WorkCenter.Value}."; SettingsForm = new(); }
+    private async Task SubmitProduction() { var result = await Mes.ReportProductionTelemetryAsync(ProductionForm.ToContract()); ProductionMessage = $"{result.WorkCenter.Value}: cycle {result.CycleTime.Value:0.0}s, {result.GoodCount.Value} good."; ProductionForm = new(); }
+    private async Task SubmitPerformance() { var result = await Mes.ReportPerformanceTelemetryAsync(PerformanceForm.ToContract()); var oee = result.Availability.Value * result.Performance.Value * result.Quality.Value; PerformanceMessage = $"{result.WorkCenter.Value}: OEE {oee:P0}."; PerformanceForm = new(); }
+}

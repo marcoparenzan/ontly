@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>13.0</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <NoWarn>$(NoWarn);RS2008</NoWarn>
+    <PackageId>Ontly.Generators</PackageId>
+    <Version>0.1.0</Version>
+    <Description>Roslyn incremental source generator that compiles Ontly *.contract.yaml files into C# at build time. Bundles Ontly.Domain, Ontly.CSharp, and YamlDotNet under analyzers/dotnet/cs so referencing this package alone is enough.</Description>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <NoPackageAnalysis>true</NoPackageAnalysis>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Ontly.CSharp\Ontly.CSharp\Ontly.CSharp.csproj" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!--
+    A generator package can't just declare normal package dependencies: the Roslyn host loads only
+    what sits under analyzers/dotnet/cs, so Ontly.Domain, Ontly.CSharp, and YamlDotNet all
+    have to physically ship inside this package. Microsoft.CodeAnalysis.CSharp itself is excluded on
+    purpose - the host already has its own copy, and loading a second one is how you get
+    MissingMethodException at generator load time.
+  -->
+  <Target Name="AddAnalyzerAssemblies" BeforeTargets="_GetPackageFiles" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <_GeneratorDependency Include="@(ReferenceCopyLocalPaths)"
+        Condition="'%(ReferenceCopyLocalPaths.Extension)' == '.dll' and ( $([System.String]::Copy('%(ReferenceCopyLocalPaths.Filename)').StartsWith('Ontly')) or '%(ReferenceCopyLocalPaths.Filename)' == 'YamlDotNet' )" />
+      <None Include="$(TargetPath)" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+      <None Include="@(_GeneratorDependency)" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    </ItemGroup>
+  </Target>
+
+</Project>

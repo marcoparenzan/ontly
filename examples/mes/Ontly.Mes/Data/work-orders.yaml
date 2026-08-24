@@ -1,0 +1,18 @@
+# Seed work orders for the demo. Loaded at startup by SeedDataHostedService - not compiled in.
+workOrders:
+  - number: WO-2026-001
+    productCode: PUMP-A1
+    productName: Hydraulic Pump
+    workCenter: CELL-01
+    plannedQuantity: 120
+    completedQuantity: 72
+    scrapQuantity: 3
+    status: Running
+  - number: WO-2026-002
+    productCode: VALVE-B4
+    productName: Control Valve
+    workCenter: CELL-02
+    plannedQuantity: 80
+    completedQuantity: 80
+    scrapQuantity: 1
+    status: Completed

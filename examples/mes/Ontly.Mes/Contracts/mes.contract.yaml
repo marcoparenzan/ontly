@@ -1,0 +1,132 @@
+context: ManufacturingExecution
+namespace: Ontly.Mes.Contracts
+
+includes:
+  - common.yaml
+  - telemetry.yaml
+
+scalars:
+  WorkOrderId:
+    base: guid
+  WorkOrderNumber:
+    base: string
+    minLength: 1
+    maxLength: 30
+  ProductCode:
+    base: string
+    minLength: 1
+    maxLength: 30
+  ProductName:
+    base: string
+    minLength: 1
+    maxLength: 100
+  OperatorName:
+    base: string
+    minLength: 1
+    maxLength: 80
+  WorkOrderStatus:
+    base: string
+    minLength: 1
+  ScrapQuantity:
+    base: int
+    min: 0
+  DowntimeMinutes:
+    base: int
+    min: 1
+  DowntimeReason:
+    base: string
+    minLength: 1
+    maxLength: 120
+  InspectionId:
+    base: guid
+  InspectionResult:
+    base: string
+    minLength: 1
+  DefectNotes:
+    base: string
+    maxLength: 500
+
+types:
+  WorkOrder:
+    kind: model
+    attributes:
+      id: WorkOrderId
+      number: WorkOrderNumber
+      productCode: ProductCode
+      productName: ProductName
+      workCenter: WorkCenterCode
+      plannedQuantity: ProductionQuantity
+      completedQuantity: ProductionQuantity
+      scrapQuantity: ScrapQuantity
+      status: WorkOrderStatus
+  CreateWorkOrder:
+    kind: dto
+    attributes:
+      number: WorkOrderNumber
+      productCode: ProductCode
+      productName: ProductName
+      workCenter: WorkCenterCode
+      plannedQuantity: ProductionQuantity
+  ProductionReport:
+    kind: dto
+    attributes:
+      workOrderId: WorkOrderId
+      operatorName: OperatorName
+      goodQuantity: ProductionQuantity
+      scrapQuantity: ScrapQuantity
+      recordedAt: EventTimestamp
+  DowntimeReport:
+    kind: dto
+    attributes:
+      workOrderId: WorkOrderId
+      workCenter: WorkCenterCode
+      duration: DowntimeMinutes
+      reason: DowntimeReason
+      recordedAt: EventTimestamp
+  QualityInspection:
+    kind: model
+    attributes:
+      id: InspectionId
+      workOrderId: WorkOrderId
+      inspector: OperatorName
+      result: InspectionResult
+      notes: DefectNotes
+      inspectedAt: EventTimestamp
+  RecordInspection:
+    kind: dto
+    attributes:
+      workOrderId: WorkOrderId
+      inspector: OperatorName
+      result: InspectionResult
+      notes: DefectNotes
+
+interfaces:
+  ManufacturingExecutionService:
+    operations:
+      CreateWorkOrder:
+        input: CreateWorkOrder
+        output: WorkOrder
+      ReportProduction:
+        input: ProductionReport
+        output: WorkOrder
+      ReportDowntime:
+        input: DowntimeReport
+        output: WorkOrder
+      RecordInspection:
+        input: RecordInspection
+        output: QualityInspection
+      ReportEquipmentStatus:
+        input: EquipmentStatusTelemetry
+        output: EquipmentStatusTelemetry
+      RaiseEquipmentAlarm:
+        input: EquipmentAlarmTelemetry
+        output: EquipmentAlarmTelemetry
+      UpdateEquipmentSettings:
+        input: EquipmentSettingsTelemetry
+        output: EquipmentSettingsTelemetry
+      ReportProductionTelemetry:
+        input: ProductionTelemetry
+        output: ProductionTelemetry
+      ReportPerformanceTelemetry:
+        input: PerformanceTelemetry
+        output: PerformanceTelemetry

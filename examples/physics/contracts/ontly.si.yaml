@@ -1,0 +1,31 @@
+dimensions:
+  Length: { length: 1 }
+  Mass: { mass: 1 }
+  Time: { time: 1 }
+  Temperature: { temperature: 1 }
+  Area: { length: 2 }
+  Volume: { length: 3 }
+  Speed: { length: 1, time: -1 }
+  Acceleration: { length: 1, time: -2 }
+  Force: { length: 1, mass: 1, time: -2 }
+units:
+  Metre: { symbol: m, dimension: Length, scale: 1, system: SI }
+  Kilometre: { symbol: km, dimension: Length, scale: 1000, system: SI }
+  Centimetre: { symbol: cm, dimension: Length, scale: 0.01, system: SI }
+  Kilogram: { symbol: kg, dimension: Mass, scale: 1, system: SI }
+  Gram: { symbol: g, dimension: Mass, scale: 0.001, system: SI }
+  Second: { symbol: s, dimension: Time, scale: 1, system: SI }
+  Kelvin: { symbol: K, dimension: Temperature, scale: 1, system: SI }
+  Celsius: { symbol: °C, dimension: Temperature, scale: 1, offset: 273.15, system: SI }
+  SquareMetre: { symbol: m², dimension: Area, scale: 1, system: SI }
+  CubicMetre: { symbol: m³, dimension: Volume, scale: 1, system: SI }
+  MetrePerSecond: { symbol: m/s, dimension: Speed, scale: 1, system: SI }
+  MetrePerSecondSquared: { symbol: m/s², dimension: Acceleration, scale: 1, system: SI }
+  Newton: { symbol: N, dimension: Force, scale: 1, system: SI }
+quantities:
+  LengthMeasure: { dimension: Length, canonicalUnit: Metre, units: [Kilometre, Centimetre] }
+  MassMeasure: { dimension: Mass, canonicalUnit: Kilogram, units: [Gram] }
+  DurationMeasure: { dimension: Time, canonicalUnit: Second }
+  TemperatureMeasure: { dimension: Temperature, canonicalUnit: Kelvin, units: [Celsius] }
+  SpeedMeasure: { dimension: Speed, canonicalUnit: MetrePerSecond }
+  ForceMeasure: { dimension: Force, canonicalUnit: Newton }

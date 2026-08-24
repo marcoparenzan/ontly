@@ -1,0 +1,4 @@
+version: 1
+source: contracts/sales.contract.yaml
+output: generated
+target: csharp

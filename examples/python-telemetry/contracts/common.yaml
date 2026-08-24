@@ -1,0 +1,10 @@
+scalars:
+  WorkCenterCode:
+    base: string
+    minLength: 1
+    maxLength: 20
+  ProductionQuantity:
+    base: int
+    min: 0
+  EventTimestamp:
+    base: datetime

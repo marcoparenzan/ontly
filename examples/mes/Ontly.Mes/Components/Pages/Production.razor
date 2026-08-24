@@ -1,0 +1,24 @@
+﻿@page "/production"
+@inject IMesApplication Mes
+
+<PageTitle>Production Reporting</PageTitle>
+<div class="page-heading"><div><span class="eyebrow">Shop floor</span><h1>Production reporting</h1><p>Post good and scrap quantities against a released work order.</p></div></div>
+<section class="panel form-panel narrow">
+<EditForm Model="Form" OnValidSubmit="Submit" FormName="production-report"><DataAnnotationsValidator /><ValidationSummary />
+    <div class="field-grid">
+        <label class="full"><span>Work order</span><InputSelect @bind-Value="Form.WorkOrderId"><option value="">Select an order</option>@foreach (var order in Orders) { <option value="@order.Id.Value">@order.Number.Value · @order.ProductName.Value</option> }</InputSelect></label>
+        <label class="full"><span>Operator</span><InputText @bind-Value="Form.OperatorName" placeholder="Operator name" /></label>
+        <label><span>Good quantity</span><InputNumber @bind-Value="Form.GoodQuantity" /></label>
+        <label><span>Scrap quantity</span><InputNumber @bind-Value="Form.ScrapQuantity" /></label>
+    </div>
+    <button class="primary-action" type="submit">Post production</button>
+    @if (Message is not null) { <span class="success-message">@Message</span> }
+</EditForm>
+</section>
+
+@code {
+    private ProductionReportForm Form { get; set; } = new();
+    private string? Message { get; set; }
+    private IReadOnlyList<WorkOrder> Orders => Mes.GetDashboard().WorkOrders;
+    private async Task Submit() { var order = await Mes.ReportProductionAsync(Form.ToContract()); Message = $"{order.Number.Value}: {order.CompletedQuantity.Value} completed, {order.ScrapQuantity.Value} scrap."; Form = new(); }
+}

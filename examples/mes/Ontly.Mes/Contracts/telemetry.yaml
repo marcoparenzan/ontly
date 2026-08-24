@@ -1,0 +1,66 @@
+includes:
+  - common.yaml
+  - measures.yaml
+
+scalars:
+  MachineState:
+    base: string
+    minLength: 1
+  AlarmCode:
+    base: string
+    minLength: 1
+    maxLength: 20
+  AlarmSeverity:
+    base: string
+    minLength: 1
+  AlarmMessage:
+    base: string
+    minLength: 1
+    maxLength: 200
+  EfficiencyRatio:
+    base: double
+    min: 0
+    max: 1
+
+types:
+  EquipmentStatusTelemetry:
+    kind: dto
+    attributes:
+      workCenter: WorkCenterCode
+      state: MachineState
+      temperature: TemperatureMeasure
+      lineSpeed: LineSpeedMeasure
+      recordedAt: EventTimestamp
+  EquipmentAlarmTelemetry:
+    kind: dto
+    attributes:
+      workCenter: WorkCenterCode
+      code: AlarmCode
+      severity: AlarmSeverity
+      message: AlarmMessage
+      vibration: VibrationMeasure
+      raisedAt: EventTimestamp
+  EquipmentSettingsTelemetry:
+    kind: dto
+    attributes:
+      workCenter: WorkCenterCode
+      targetTemperature: TemperatureMeasure
+      targetLineSpeed: LineSpeedMeasure
+      targetCycleTime: CycleTimeMeasure
+      updatedAt: EventTimestamp
+  ProductionTelemetry:
+    kind: dto
+    attributes:
+      workCenter: WorkCenterCode
+      cycleTime: CycleTimeMeasure
+      lineSpeed: LineSpeedMeasure
+      goodCount: ProductionQuantity
+      recordedAt: EventTimestamp
+  PerformanceTelemetry:
+    kind: dto
+    attributes:
+      workCenter: WorkCenterCode
+      availability: EfficiencyRatio
+      performance: EfficiencyRatio
+      quality: EfficiencyRatio
+      recordedAt: EventTimestamp

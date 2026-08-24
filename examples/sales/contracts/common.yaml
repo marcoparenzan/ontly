@@ -1,0 +1,11 @@
+﻿scalars:
+  CustomerId:
+    base: guid
+  CustomerName:
+    base: string
+    minLength: 1
+    maxLength: 100
+  Quantity:
+    base: int
+    min: 1
+    max: 999

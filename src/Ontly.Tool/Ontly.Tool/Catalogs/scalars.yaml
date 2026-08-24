@@ -1,0 +1,13 @@
+﻿scalars:
+  Name:
+    base: string
+    minLength: 1
+    maxLength: 200
+  Description:
+    base: string
+    maxLength: 2000
+  Identifier:
+    base: guid
+  Count:
+    base: int
+    min: 0

@@ -1,0 +1,27 @@
+﻿@page "/downtime"
+@inject IMesApplication Mes
+
+<PageTitle>Downtime</PageTitle>
+<div class="page-heading"><div><span class="eyebrow">Exceptions</span><h1>Downtime reporting</h1><p>Capture a production stop with explicit duration and reason types.</p></div></div>
+<div class="form-layout">
+<section class="panel form-panel">
+<EditForm Model="Form" OnValidSubmit="Submit" FormName="downtime-report"><DataAnnotationsValidator /><ValidationSummary />
+    <div class="field-grid">
+        <label class="full"><span>Work order</span><InputSelect @bind-Value="Form.WorkOrderId"><option value="">Select an order</option>@foreach (var order in Orders) { <option value="@order.Id.Value">@order.Number.Value · @order.WorkCenter.Value</option> }</InputSelect></label>
+        <label><span>Work center</span><InputText @bind-Value="Form.WorkCenter" placeholder="CELL-01" /></label>
+        <label><span>Duration (minutes)</span><InputNumber @bind-Value="Form.DurationMinutes" /></label>
+        <label class="full"><span>Reason</span><InputTextArea @bind-Value="Form.Reason" placeholder="Describe the cause of the stop" /></label>
+    </div>
+    <button class="primary-action danger-button" type="submit">Record downtime</button>
+    @if (Message is not null) { <span class="success-message">@Message</span> }
+</EditForm>
+</section>
+<section class="panel"><div class="panel-title"><div><span class="eyebrow">Event log</span><h2>Recent stops</h2></div></div>@foreach (var item in Mes.GetDashboard().DowntimeEvents.TakeLast(5).Reverse()) { <div class="event-row"><span class="result-dot failed"></span><div><strong>@item.Duration.Value min · @item.WorkCenter.Value</strong><small>@item.Reason.Value</small></div></div> }</section>
+</div>
+
+@code {
+    private DowntimeReportForm Form { get; set; } = new();
+    private string? Message { get; set; }
+    private IReadOnlyList<WorkOrder> Orders => Mes.GetDashboard().WorkOrders;
+    private async Task Submit() { var order = await Mes.ReportDowntimeAsync(Form.ToContract()); Message = $"Stop recorded for {order.Number.Value}."; Form = new(); }
+}

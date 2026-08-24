@@ -1,0 +1,18 @@
+includes:
+  - common/si.yaml
+  - common/imperial.yaml
+
+context: Logistics
+namespace: acme.logistics.contracts
+
+types:
+  Route:
+    kind: model
+    attributes:
+      distance: LengthMeasure
+      duration: DurationMeasure
+      averageSpeed: SpeedMeasure
+  WeatherReading:
+    kind: dto
+    attributes:
+      temperature: TemperatureMeasure

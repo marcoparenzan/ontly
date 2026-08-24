@@ -1,0 +1,28 @@
+﻿@page "/quality"
+@inject IMesApplication Mes
+
+<PageTitle>Quality</PageTitle>
+<div class="page-heading"><div><span class="eyebrow">Quality assurance</span><h1>Inspection station</h1><p>Record traceable inspection results against production work.</p></div></div>
+<div class="form-layout">
+<section class="panel form-panel">
+<EditForm Model="Form" OnValidSubmit="Submit" FormName="quality-inspection"><DataAnnotationsValidator /><ValidationSummary />
+    <div class="field-grid">
+        <label class="full"><span>Work order</span><InputSelect @bind-Value="Form.WorkOrderId"><option value="">Select an order</option>@foreach (var order in Orders) { <option value="@order.Id.Value">@order.Number.Value · @order.ProductName.Value</option> }</InputSelect></label>
+        <label><span>Inspector</span><InputText @bind-Value="Form.Inspector" /></label>
+        <label><span>Result</span><InputSelect @bind-Value="Form.Result"><option>Passed</option><option>Failed</option><option>Conditional</option></InputSelect></label>
+        <label class="full"><span>Notes</span><InputTextArea @bind-Value="Form.Notes" placeholder="Inspection evidence or defect notes" /></label>
+    </div>
+    <button class="primary-action" type="submit">Record inspection</button>
+    @if (Message is not null) { <span class="success-message">@Message</span> }
+</EditForm>
+</section>
+<section class="panel"><div class="panel-title"><div><span class="eyebrow">History</span><h2>Inspection results</h2></div></div>@if (Inspections.Count == 0) { <div class="empty-state"><span>◇</span><strong>No results</strong></div> } @foreach (var item in Inspections.TakeLast(6).Reverse()) { <div class="event-row"><span class="result-dot @item.Result.Value.ToLowerInvariant()"></span><div><strong>@item.Result.Value</strong><small>@item.Inspector.Value · @item.Notes.Value</small></div></div> }</section>
+</div>
+
+@code {
+    private InspectionForm Form { get; set; } = new();
+    private string? Message { get; set; }
+    private IReadOnlyList<WorkOrder> Orders => Mes.GetDashboard().WorkOrders;
+    private IReadOnlyList<QualityInspection> Inspections => Mes.GetDashboard().Inspections;
+    private async Task Submit() { var result = await Mes.RecordInspectionAsync(Form.ToContract()); Message = $"Inspection recorded as {result.Result.Value}."; Form = new(); }
+}

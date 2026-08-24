@@ -1,0 +1,29 @@
+﻿@page "/work-orders"
+@inject IMesApplication Mes
+
+<PageTitle>Work Orders</PageTitle>
+<div class="page-heading"><div><span class="eyebrow">Planning</span><h1>Work orders</h1><p>Create production demand using generated Ontly value objects.</p></div></div>
+
+<div class="form-layout">
+<section class="panel form-panel">
+    <div class="panel-title"><div><span class="eyebrow">New order</span><h2>Release work</h2></div></div>
+    <EditForm Model="Form" OnValidSubmit="Submit" FormName="create-work-order"><DataAnnotationsValidator /><ValidationSummary />
+        <div class="field-grid">
+            <label><span>Order number</span><InputText @bind-Value="Form.Number" placeholder="WO-2026-003" /><ValidationMessage For="() => Form.Number" /></label>
+            <label><span>Work center</span><InputText @bind-Value="Form.WorkCenter" placeholder="CELL-03" /></label>
+            <label><span>Product code</span><InputText @bind-Value="Form.ProductCode" placeholder="MOTOR-C2" /></label>
+            <label><span>Product name</span><InputText @bind-Value="Form.ProductName" placeholder="Servo Motor" /></label>
+            <label class="full"><span>Planned quantity</span><InputNumber @bind-Value="Form.PlannedQuantity" /></label>
+        </div>
+        <button class="primary-action" type="submit">Create work order</button>
+        @if (Message is not null) { <span class="success-message">@Message</span> }
+    </EditForm>
+</section>
+<section class="panel context-panel"><span class="eyebrow">Contract mapping</span><h2>No primitive crosses the boundary</h2><p>The browser edits transport-friendly fields. On submit, the adapter creates:</p><code>CreateWorkOrder(<br />&nbsp; WorkOrderNumber,<br />&nbsp; ProductCode,<br />&nbsp; ProductName,<br />&nbsp; WorkCenterCode,<br />&nbsp; ProductionQuantity<br />)</code></section>
+</div>
+
+@code {
+    private CreateWorkOrderForm Form { get; set; } = new();
+    private string? Message { get; set; }
+    private async Task Submit() { var order = await Mes.CreateWorkOrderAsync(Form.ToContract()); Message = $"{order.Number.Value} released to {order.WorkCenter.Value}."; Form = new(); }
+}

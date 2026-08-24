@@ -1,0 +1,32 @@
+# Seed telemetry for the demo. Published onto the embedded MQTT broker at startup through the
+# exact same path a real device or the HTTP API would use - not stored directly anywhere.
+status:
+  - workCenter: CELL-01
+    state: Running
+    temperatureCelsius: 68.5
+    lineSpeed: 46.2
+
+settings:
+  - workCenter: CELL-01
+    targetTemperatureCelsius: 70
+    targetLineSpeed: 45
+    targetCycleTime: 38
+
+production:
+  - workCenter: CELL-01
+    cycleTime: 38
+    lineSpeed: 46.2
+    goodCount: 24
+
+performance:
+  - workCenter: CELL-01
+    availability: 0.92
+    performance: 0.88
+    quality: 0.97
+
+alarms:
+  - workCenter: CELL-02
+    code: VIB-201
+    severity: Warning
+    message: Vibration above baseline on spindle bearing.
+    vibration: 4.8

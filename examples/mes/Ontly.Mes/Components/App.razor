@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <ResourcePreloader />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ink: '#18231f', muted: '#66736d', paper: '#f4f6f2', panel: '#ffffff',
+                        brand: '#2e7054', 'brand-dark': '#235c43', lime: '#b8da75',
+                        orange: '#df8b45', red: '#bd554b', line: '#dde3dd',
+                        sidebar: '#12231d', 'sidebar-line': '#365147', 'sidebar-hover': '#244137',
+                    },
+                },
+            },
+        };
+    </script>
+    <!--
+        Tailwind's CDN build (no Node.js toolchain in this sample) only scans an inline
+        text/tailwindcss block for @@apply - every class below is a genuine Tailwind utility
+        composition, not hand-rolled CSS. Page markup references these component class names
+        directly, same as it would reference any Tailwind utility.
+    -->
+    <style type="text/tailwindcss">
+        @@layer base {
+            html, body { @@apply m-0 bg-paper text-ink font-sans; }
+            a { @@apply text-brand no-underline; }
+            input, select, textarea { @@apply w-full border border-[#ccd5ce] rounded-lg px-3 py-2.5 bg-[#fbfcfa] text-ink; }
+            textarea { @@apply min-h-[90px]; }
+        }
+
+        @@layer components {
+            .app-shell { @@apply min-h-screen grid grid-cols-1 md:grid-cols-[250px_1fr]; }
+            .sidebar { @@apply bg-sidebar text-white p-[18px] md:p-7 flex flex-col; }
+            .brand { @@apply flex gap-3 items-center mx-2 mb-9; }
+            .brand-mark { @@apply grid place-items-center w-[42px] h-[42px] rounded-xl bg-lime text-[#173021] font-black; }
+            .brand strong, .brand small { @@apply block; }
+            .brand small { @@apply text-[#9eb0a8] text-xs mt-0.5; }
+
+            .nav { @@apply flex flex-col gap-[7px]; }
+            .nav-link { @@apply text-[#b8c6bf] rounded-lg px-3.5 py-3 flex gap-3 no-underline; }
+            .nav-link:hover, .nav-link.active { @@apply bg-sidebar-hover text-white; }
+            .nav-link.active { @@apply shadow-[inset_3px_0_theme(colors.lime)]; }
+
+            .domain-note { @@apply hidden md:block mt-auto border border-sidebar-line rounded-xl p-[15px] text-xs text-[#aebdb7]; }
+            .domain-note strong, .domain-note span { @@apply block; }
+            .domain-note strong { @@apply text-lime mb-[7px] uppercase tracking-wider; }
+
+            .topbar { @@apply h-[68px] bg-white border-b border-line flex items-center justify-between px-[18px] md:px-9 text-muted; }
+            .topbar strong { @@apply text-ink; }
+            .live-pill { @@apply text-sm px-[11px] py-[7px] rounded-full bg-[#edf7ef] text-brand; }
+            .live-pill i { @@apply inline-block w-[7px] h-[7px] rounded-full bg-[#48a96d] mr-1.5; }
+
+            .content { @@apply px-[18px] md:px-10 pt-8 pb-[60px] max-w-[1500px] mx-auto; }
+            .page-heading { @@apply flex flex-col md:flex-row justify-between items-start md:items-end gap-4 md:gap-0 mb-7; }
+            .page-heading h1 { @@apply text-4xl mt-1 mb-1 tracking-tight; }
+            .page-heading p { @@apply text-muted m-0; }
+            .eyebrow { @@apply text-brand uppercase text-[.7rem] tracking-[.14em] font-extrabold; }
+
+            .primary-action { @@apply inline-block border-0 rounded-lg bg-brand text-white px-[17px] py-[11px] font-bold cursor-pointer no-underline; }
+            .primary-action:hover { @@apply bg-brand-dark text-white; }
+            .danger-button { @@apply bg-red; }
+
+            .metric-grid { @@apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5; }
+            .metric { @@apply bg-panel border border-line border-t-4 border-t-[#7b9187] rounded-xl p-5; }
+            .metric.accent { @@apply border-t-brand; }
+            .metric.warning { @@apply border-t-orange; }
+            .metric.danger { @@apply border-t-red; }
+            .metric span, .metric small { @@apply block text-muted; }
+            .metric strong { @@apply block text-[2rem] my-2; }
+            .metric em { @@apply text-base not-italic; }
+
+            .panel-grid, .form-layout { @@apply grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-5; }
+            .panel { @@apply bg-panel border border-line rounded-xl p-[22px] shadow-[0_5px_20px_rgba(22,42,33,0.035)]; }
+            .panel-title { @@apply flex justify-between items-start mb-[18px]; }
+            .panel-title h2, .context-panel h2 { @@apply my-1 text-lg; }
+            .panel-title a { @@apply text-sm font-bold; }
+
+            .order-row { @@apply grid grid-cols-1 md:grid-cols-[1.4fr_0.65fr_1.2fr_0.55fr] gap-5 items-center py-4 border-t border-line; }
+            .order-code span, .event-row small { @@apply block text-muted text-[.78rem] mt-1; }
+            .cell-tag, .status { @@apply px-[9px] py-1.5 rounded-md text-xs font-bold; }
+            .cell-tag { @@apply bg-[#eef1ee]; }
+            .status { @@apply text-center bg-[#edf0ee]; }
+            .status.running { @@apply bg-[#e9f4e9] text-[#37764b]; }
+            .status.completed { @@apply bg-[#e9f1fa] text-[#35689a]; }
+            .status.stopped { @@apply bg-[#fbeae7] text-[#a7473f]; }
+
+            .progress-wrap > div:first-child { @@apply flex justify-between text-[.73rem] text-muted; }
+            .progress-track { @@apply h-1.5 bg-[#e9ede9] rounded-md mt-[7px] overflow-hidden; }
+            .progress-track i { @@apply block h-full bg-brand not-italic; }
+
+            .empty-state { @@apply grid place-items-center text-center py-9 px-4 text-muted; }
+            .empty-state > span { @@apply text-3xl text-lime; }
+            .empty-state p { @@apply text-sm max-w-[220px]; }
+            .event-row { @@apply flex items-center gap-[11px] py-3 border-t border-line; }
+            .result-dot { @@apply w-2.5 h-2.5 rounded-full bg-[#d3a440]; }
+            .result-dot.passed { @@apply bg-[#4a9b68]; }
+            .result-dot.failed { @@apply bg-red; }
+
+            .form-panel, .narrow { @@apply max-w-[850px]; }
+            .field-grid { @@apply grid grid-cols-1 sm:grid-cols-2 gap-[18px] my-2.5 mb-[22px]; }
+            .field-grid label { @@apply block; }
+            .field-grid label > span { @@apply block text-[.75rem] text-muted font-bold mb-1.5; }
+            .field-grid .full { @@apply sm:col-span-2; }
+            .validation-message, .validation-errors { @@apply text-red text-[.75rem]; }
+            .success-message { @@apply text-brand font-bold ml-4; }
+            .context-panel code { @@apply block bg-[#152720] text-[#cee7d6] rounded-lg p-4 text-sm leading-loose; }
+
+            .telemetry-form-grid { @@apply grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4; }
+            .telemetry-form-card { @@apply border border-line rounded-lg p-4 bg-[#fbfcfa]; }
+            .telemetry-form-card h3 { @@apply mt-0 mb-3 text-sm uppercase tracking-wider text-brand; }
+            .telemetry-form-card .field-grid { @@apply grid-cols-1 gap-[11px] my-0 mb-[14px]; }
+
+            #blazor-error-ui { @@apply bg-[#fff1c8] bottom-0 shadow-[0_-1px_2px_rgba(0,0,0,0.2)] hidden left-0 px-5 py-2.5 fixed w-full z-[1000]; color-scheme: light only; }
+            #blazor-error-ui .dismiss { @@apply cursor-pointer absolute right-3 top-2; }
+        }
+    </style>
+    <link rel="stylesheet" href="@Assets["Ontly.Mes.styles.css"]" />
+    <ImportMap />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+
+<body>
+    <Routes @rendermode="InteractiveServer" />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+
+</html>

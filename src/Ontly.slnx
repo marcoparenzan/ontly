@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/Ontly.Domain/">
+    <Project Path="Ontly.Domain/Ontly.Domain/Ontly.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Ontly.CSharp/">
+    <Project Path="Ontly.CSharp/Ontly.CSharp/Ontly.CSharp.csproj" />
+  </Folder>
+  <Folder Name="/Ontly.Python/">
+    <Project Path="Ontly.Python/Ontly.Python/Ontly.Python.csproj" />
+  </Folder>
+  <Folder Name="/Ontly.Generators/">
+    <Project Path="Ontly.Generators/Ontly.Generators/Ontly.Generators.csproj" />
+  </Folder>
+  <Folder Name="/Ontly.Tests/">
+    <Project Path="Ontly.Tests/Ontly.Tests/Ontly.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Ontly.Tool/">
+    <Project Path="Ontly.Tool/Ontly.Tool/Ontly.Tool.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Development-only: the Roslyn source generator that compiles Contracts/*.yaml at build time.
+         PrivateAssets="all" keeps it (and everything it bundles) out of the app's own dependency graph. -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" />
+    <PackageReference Include="MQTTnet" Version="5.2.0.1603" />
+    <PackageReference Include="MQTTnet.Server" Version="5.2.0.1603" />
+    <PackageReference Include="Ontly.Generators" Version="0.1.0" PrivateAssets="all" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.17.1" />
+    <PackageReference Include="YamlDotNet" Version="18.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- mes.contract.yaml is the compilation root; common.yaml/measures.yaml/telemetry.yaml are includes it pulls in
+         (telemetry.yaml itself includes common.yaml and measures.yaml). All are listed here so editing any of
+         them triggers regeneration. -->
+    <AdditionalFiles Include="Contracts\mes.contract.yaml" />
+    <AdditionalFiles Include="Contracts\common.yaml" />
+    <AdditionalFiles Include="Contracts\measures.yaml" />
+    <AdditionalFiles Include="Contracts\telemetry.yaml" />
+  </ItemGroup>
+
+</Project>
