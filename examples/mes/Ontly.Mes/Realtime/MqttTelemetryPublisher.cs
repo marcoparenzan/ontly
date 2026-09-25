@@ -13,13 +13,11 @@ namespace Ontly.Mes.Realtime;
 /// </summary>
 public sealed class MqttTelemetryPublisher(MqttServer server)
 {
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-
     public async Task PublishAsync<T>(string workCenter, string kind, T payload, CancellationToken cancellationToken = default)
     {
         var message = new MqttApplicationMessageBuilder()
             .WithTopic($"ontly/mes/{workCenter}/{kind}")
-            .WithPayload(JsonSerializer.SerializeToUtf8Bytes(payload, JsonOptions))
+            .WithPayload(JsonSerializer.SerializeToUtf8Bytes(payload, TelemetryJson.Options))
             .WithRetainFlag(true)
             .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce)
             .Build();

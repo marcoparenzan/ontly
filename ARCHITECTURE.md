@@ -9,6 +9,8 @@
 - `Ontly.Tool` (`net10.0`): the `ontly` Spectre-based global tool (`init`, `build`, `validate`, `catalog`) and the distributed YAML catalogs.
 - `Ontly.Tests` (`net10.0`): compiler and project tests.
 
+`src/Directory.Build.props` applies to all five: it stamps `InformationalVersion` with a fresh UTC build timestamp on every build (see [_rules.md](_rules.md)), without touching `<Version>` or the NuGet package identity. `scripts/repack-local.ps1` clears each package's own NuGet cache slot and repacks all five into the local feed in one pass — the standing answer to the cache-staleness problem the rule above describes.
+
 ## Pipeline
 
 `manifest/configuration -> root contract -> include graph -> merge -> validation -> target generator -> output`.
@@ -29,3 +31,12 @@ The contract lives under `Contracts/`, split into three modules: `common.yaml` (
 The application service (`IMesApplication`, generated interface `ManufacturingExecutionService`) accepts and returns only generated contract types. Browser controls necessarily edit strings and numeric values, so small form adapters in `Forms/MesForms.cs` validate transport input and construct domain types before crossing the application boundary.
 
 Work orders, downtime, and quality data are held in memory. Equipment telemetry (status, alarms, settings, production, performance) is published to an embedded MQTT broker rather than stored directly — the dashboard reads the current value from an MQTT last-value cache, not from a request/response call. See the MQTT and API sections of [ROADMAP.md](ROADMAP.md) for what's implemented.
+
+### JSON wire format
+
+Generated types have no built-in opinion about JSON — `System.Text.Json`'s default reflection serializes any scalar or quantity as a nested object (`{"value":"CELL-01"}`), because it only sees a struct with a property. That's the consuming application's decision to make, not the generator's, since a type shouldn't be coupled to one wire format. The sample makes it in `Realtime/`:
+
+- `ScalarJsonConverterFactory` — every scalar has the identical shape (a non-generic value type, one `Value` property, a matching constructor), so one reflection-based factory serializes all of them as their bare value: `"CELL-01"`, not `{"value":"CELL-01"}`.
+- `QuantityJsonConverterFactory` — quantities keep their unit, but compactly: a two-element array, `[341.65,"K"]`, using the canonical unit's symbol that `CSharpGenerator` now emits as a `CanonicalUnitSymbol` constant on every generated quantity. Reading only accepts that exact symbol; a mismatched unit is a `400`, not a silent misinterpretation. Accepting any of the quantity's *other* declared units on the wire would need full unit-name resolution against the generated `{Name}Units` class — not implemented; see [PENDING.md](PENDING.md).
+
+Both converters share one `JsonSerializerOptions` instance (`Realtime/TelemetryJson.cs`), used identically by the HTTP API, MQTT publish, and MQTT ingest — the same drift risk that motivated the local-feed rules in [_rules.md](_rules.md) applies to JSON options just as much as to NuGet packages.

@@ -240,7 +240,9 @@ public sealed record EquipmentStatusTelemetry(
     TemperatureMeasure<double> Temperature);
 ```
 
-In C#, the quantity compiles to `readonly record struct Name<TNumber> where TNumber : INumber<TNumber>`, carrying its own `Dimension` as a static seven-vector. `.From(value, unit)` and `.In(unit)` throw `ArgumentException` if the supplied `MeasureUnit<TNumber>`'s vector doesn't match — dimensional safety is enforced by the type system, at the call site, every time.
+In C#, the quantity compiles to `readonly record struct Name<TNumber> where TNumber : INumber<TNumber>`, carrying its own `Dimension` as a static seven-vector and a `CanonicalUnitSymbol` string constant (the `symbol` of `canonicalUnit`, for consumers that need to label a value without re-deriving it). `.From(value, unit)` and `.In(unit)` throw `ArgumentException` if the supplied `MeasureUnit<TNumber>`'s vector doesn't match — dimensional safety is enforced by the type system, at the call site, every time.
+
+> None of this says anything about how a quantity is serialized to JSON, XML, or any other wire format — that's a property of the consuming application, not the contract or the generated type. The MES sample's own choice (a compact `[value, "unit"]` pair) is documented in [ARCHITECTURE.md](ARCHITECTURE.md#json-wire-format), not here.
 
 In Python the same quantity compiles to a plain `@dataclass(frozen=True, slots=True)` holding one `float`. `.from_unit(value, "Celsius")` and `.in_unit("Celsius")` look the unit up by *name* in a shared `_UNITS` dict and compare its recorded dimension *name* to the quantity's — a string equality check, not a vector comparison. It catches the same mistakes in a given contract, but two independently-named dimensions that happen to share a vector (say, Torque and Energy, both `length² · mass · time⁻²`) are indistinguishable to C# and distinguishable to Python. Pick the backend accordingly if that matters to you.
 

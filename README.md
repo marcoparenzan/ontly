@@ -15,8 +15,19 @@ ontly catalog imperial --output ./contracts/common
 
 ```shell
 dotnet pack src/Ontly.Tool/Ontly.Tool -c Release -o artifacts
-dotnet tool install --global --add-source artifacts Ontly.Tool --version 0.1.0
+dotnet tool update --global --add-source artifacts Ontly.Tool
 ```
+
+`tool update` installs it the first time and updates it on every later run — one command either way. The one thing it won't do is notice that you rebuilt the *same* version number: `dotnet pack` happily overwrites `Ontly.Tool.0.1.0.nupkg` in place, but `dotnet tool update` only acts on a version bump, so it reports "already installed" and leaves the old bits running. When iterating locally without bumping `<Version>`, force it:
+
+```shell
+dotnet tool uninstall --global Ontly.Tool
+dotnet tool install --global --add-source artifacts Ontly.Tool
+```
+
+(The NuGet global-packages cache has the identical gotcha for `PackageReference`s — see [_rules.md](_rules.md). `scripts/repack-local.ps1` handles both in one pass.)
+
+`ontly --version` always shows the build timestamp alongside the version number (`0.1.0+2026-09-17T08:47:30Z`), so it's never ambiguous which build you're actually running — see [_rules.md](_rules.md#every-published-build-carries-its-own-version-and-timestamp).
 
 ## Build and test
 
@@ -49,3 +60,5 @@ Each example under [examples/](examples/) is self-contained with its own README 
 - [Architecture](ARCHITECTURE.md)
 - [Philosophy](PHILOSOPHY.md)
 - [Roadmap](ROADMAP.md)
+- [Rules](_rules.md) — standing conventions for anyone (human or agent) working on this repo
+- [Pending](PENDING.md) — known, unresolved gaps found while building, not aspirational features

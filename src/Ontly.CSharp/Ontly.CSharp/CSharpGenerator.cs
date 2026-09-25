@@ -50,8 +50,10 @@ public sealed class CSharpGenerator : ICodeGenerator
     private static void AppendQuantity(StringBuilder code, string name, QuantityDefinition quantity, ContractDocument document)
     {
         var dimension = document.Dimensions[quantity.Dimension];
+        var canonicalSymbol = document.Units.TryGetValue(quantity.CanonicalUnit, out var canonicalUnit) ? canonicalUnit.Symbol : quantity.CanonicalUnit;
         code.Append("public readonly record struct ").Append(name).AppendLine("<TNumber>(TNumber Value) where TNumber : INumber<TNumber>").AppendLine("{")
             .Append("    public static InternationalSystemMeasureUnit Dimension => new(").Append(dimension.Length).Append(", ").Append(dimension.Mass).Append(", ").Append(dimension.Time).Append(", ").Append(dimension.ElectricCurrent).Append(", ").Append(dimension.Temperature).Append(", ").Append(dimension.AmountOfSubstance).Append(", ").Append(dimension.LuminousIntensity).AppendLine(");")
+            .Append("    public const string CanonicalUnitSymbol = \"").Append(Escape(canonicalSymbol)).AppendLine("\";")
             .Append("    public static ").Append(name).Append("<TNumber> From(TNumber value, MeasureUnit<TNumber> unit) => unit.Dimension != Dimension ? throw new ArgumentException(\"Incompatible dimension.\", nameof(unit)) : new(unit.ToCanonical(value));").AppendLine()
             .AppendLine("    public TNumber In(MeasureUnit<TNumber> unit) => unit.Dimension != Dimension ? throw new ArgumentException(\"Incompatible dimension.\", nameof(unit)) : unit.FromCanonical(Value);")
             .Append("    public static ").Append(name).Append("<TNumber> operator +(").Append(name).Append("<TNumber> left, ").Append(name).AppendLine("<TNumber> right) => new(left.Value + right.Value);")

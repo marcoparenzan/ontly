@@ -13,9 +13,12 @@
 - Tested in-memory MES application service using generated contracts at every boundary.
 - Embedded MQTT broker; telemetry values reach the dashboard as an MQTT last-value cache, not a request/response call.
 - HTTP API surface over the MES application boundary, documented with OpenAPI and Scalar.
+- Ergonomic JSON wire format for generated types: scalars as bare values, quantities as compact `[value, "unit"]` pairs tagged with the canonical unit — not the default reflection-based `{"value": ...}` shape. See [ARCHITECTURE.md](ARCHITECTURE.md#json-wire-format).
+- A globally-installed `ontly` CLI that reports its own real version and build timestamp (`0.1.0+2026-09-17T08:47:30Z`, via `src/Directory.Build.props`), not a hand-maintained string — see [_rules.md](_rules.md).
 
 ## Planned
 
+- Accepting a quantity's non-canonical units on the wire (not just the canonical one), which needs unit-name resolution against the generated `{Name}Units` class. See [PENDING.md](PENDING.md).
 - Declarative quantity algebra such as `Length / Time -> Speed`.
 - Logarithmic units and non-affine conversions.
 - IDE diagnostics with line and column information, plus a published NuGet feed.

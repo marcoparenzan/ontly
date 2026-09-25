@@ -1,0 +1,23 @@
+<Project>
+  <!--
+    Applies to every project under src/. `Version` (and therefore the NuGet package identity,
+    e.g. Ontly.Domain.0.1.0.nupkg) stays untouched - see _rules.md for why that number is
+    deliberately kept stable during local iteration.
+
+    The SDK already has a mechanism for a "+something" suffix on InformationalVersion: it's meant
+    for a git commit SHA (SourceRevisionId), appended by Microsoft.NET.GenerateAssemblyInfo.targets
+    as "$(Version)+$(SourceRevisionId)" - but only computes that SHA if SourceRevisionId is still
+    empty by the time it runs. Setting SourceRevisionId here to a UTC build timestamp instead
+    hijacks that exact mechanism, correctly, using the project's own final Version (this file is
+    imported before the project sets Version, so composing the two strings directly in this file
+    would silently use an empty Version - overriding SourceRevisionId sidesteps that ordering
+    problem entirely, since the SDK's own target runs after Version is set).
+
+    Freshness at a glance without bumping Version - the ontly CLI's version flag reads this (see
+    Ontly.Tool/Program.cs); any DLL also shows it under Explorer > Properties > Details > Product
+    version, and it survives in a .nupkg's DLL even though it never appears in the nuspec.
+  -->
+  <PropertyGroup>
+    <SourceRevisionId>$([System.DateTime]::UtcNow.ToString(`yyyy-MM-ddTHH:mm:ssZ`))</SourceRevisionId>
+  </PropertyGroup>
+</Project>

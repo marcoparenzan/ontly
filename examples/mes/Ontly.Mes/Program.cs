@@ -30,6 +30,14 @@ builder.Services.AddSingleton<IMesApplication>(sp => sp.GetRequiredService<InMem
 builder.Services.AddHostedService<SeedDataHostedService>();
 
 builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails();
+
+// The same converter that keeps MQTT payloads flat (Realtime/TelemetryJson.cs) applies here too,
+// so a scalar like WorkCenterCode serializes as "CELL-01" over HTTP, not {"value":"CELL-01"}.
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    foreach (var converter in TelemetryJson.Options.Converters) options.SerializerOptions.Converters.Add(converter);
+});
 
 var app = builder.Build();
 

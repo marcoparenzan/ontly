@@ -12,7 +12,6 @@ namespace Ontly.Mes.Realtime;
 public sealed class TelemetryLastValueStore
 {
     private const int MaxAlarms = 30;
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     private readonly ConcurrentDictionary<string, EquipmentStatusTelemetry> _status = new();
     private readonly ConcurrentDictionary<string, EquipmentSettingsTelemetry> _settings = new();
@@ -31,23 +30,23 @@ public sealed class TelemetryLastValueStore
             switch (kind)
             {
                 case "status":
-                    if (JsonSerializer.Deserialize<EquipmentStatusTelemetry>(payload.Span, JsonOptions) is { } status)
+                    if (JsonSerializer.Deserialize<EquipmentStatusTelemetry>(payload.Span, TelemetryJson.Options) is { } status)
                         _status[status.WorkCenter.Value] = status;
                     break;
                 case "settings":
-                    if (JsonSerializer.Deserialize<EquipmentSettingsTelemetry>(payload.Span, JsonOptions) is { } settings)
+                    if (JsonSerializer.Deserialize<EquipmentSettingsTelemetry>(payload.Span, TelemetryJson.Options) is { } settings)
                         _settings[settings.WorkCenter.Value] = settings;
                     break;
                 case "production":
-                    if (JsonSerializer.Deserialize<ProductionTelemetry>(payload.Span, JsonOptions) is { } production)
+                    if (JsonSerializer.Deserialize<ProductionTelemetry>(payload.Span, TelemetryJson.Options) is { } production)
                         _production[production.WorkCenter.Value] = production;
                     break;
                 case "performance":
-                    if (JsonSerializer.Deserialize<PerformanceTelemetry>(payload.Span, JsonOptions) is { } performance)
+                    if (JsonSerializer.Deserialize<PerformanceTelemetry>(payload.Span, TelemetryJson.Options) is { } performance)
                         _performance[performance.WorkCenter.Value] = performance;
                     break;
                 case "alarm":
-                    if (JsonSerializer.Deserialize<EquipmentAlarmTelemetry>(payload.Span, JsonOptions) is { } alarm)
+                    if (JsonSerializer.Deserialize<EquipmentAlarmTelemetry>(payload.Span, TelemetryJson.Options) is { } alarm)
                     {
                         _alarms.Enqueue(alarm);
                         while (_alarms.Count > MaxAlarms) _alarms.TryDequeue(out _);
