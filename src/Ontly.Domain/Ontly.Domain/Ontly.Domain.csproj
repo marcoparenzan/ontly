@@ -8,6 +8,7 @@
     <PackageId>Ontly.Domain</PackageId>
     <Version>0.1.0</Version>
     <Description>Portable domain-first YAML contract compiler. Defines the contract model, loader, and validator; C#/Python code generation ships separately in Ontly.CSharp / Ontly.Python.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="YamlDotNet" Version="18.1.0" GeneratePathProperty="true" />

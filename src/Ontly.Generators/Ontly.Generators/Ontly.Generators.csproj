@@ -15,6 +15,7 @@
     <Description>Roslyn incremental source generator that compiles Ontly *.contract.yaml files into C# at build time. Bundles Ontly.Domain, Ontly.CSharp, and YamlDotNet under analyzers/dotnet/cs so referencing this package alone is enough.</Description>
     <DevelopmentDependency>true</DevelopmentDependency>
     <NoPackageAnalysis>true</NoPackageAnalysis>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
   <ItemGroup>

@@ -8,6 +8,7 @@
     <PackageId>Ontly.CSharp</PackageId>
     <Version>0.1.0</Version>
     <Description>C# code generation backend for Ontly contracts.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Ontly.Domain\Ontly.Domain\Ontly.Domain.csproj" />

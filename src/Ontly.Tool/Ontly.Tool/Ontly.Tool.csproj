@@ -12,6 +12,7 @@
     <Description>Domain-first YAML contract compiler for C# and Python.</Description>
     <PackageTags>dotnet-tool;contracts;ddd;yaml;csharp;python;units-of-measure;ontology</PackageTags>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Ontly.Domain\Ontly.Domain\Ontly.Domain.csproj" />
