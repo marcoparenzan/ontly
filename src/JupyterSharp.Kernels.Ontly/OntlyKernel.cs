@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text;
-using JupyterNet.Kernels.Abstractions;
+using JupyterSharp.Kernels.Abstractions;
 using Ontly.Domain;
 
-namespace JupyterNet.Kernels.Ontly;
+namespace JupyterSharp.Kernels.Ontly;
 
 /// <summary>
 /// A cell is a standalone Ontly YAML contract (no cross-cell <c>includes</c> in this version —
